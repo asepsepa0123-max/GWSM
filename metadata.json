@@ -1,0 +1,6 @@
+{
+  "name": "Game Wasan Simulator",
+  "description": "A wholesome 3D family life simulator centered around Wasan, Jijah, Azka, and Zaki living happily together in a peaceful village.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>GWSM - Game Wasan Simulator</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Font for stylized cute game appearance -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Canvas for WebGL -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Main Menu Overlay -->
+        <div id="main-menu" class="overlay">
+            <div class="menu-content">
+                <h1 class="game-title">GWSM</h1>
+                <p class="game-subtitle">Game Wasan Simulator</p>
+                <div class="menu-buttons">
+                    <button id="btn-new-game" class="menu-btn">New Game</button>
+                    <button id="btn-continue" class="menu-btn disabled">Continue</button>
+                    <button id="btn-settings" class="menu-btn">Settings</button>
+                    <button id="btn-credits" class="menu-btn">Credits</button>
+                </div>
+                <div class="menu-footer">Open Source Family Life Simulator</div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal-overlay hidden">
+            <div class="modal-content">
+                <h2>Game Settings</h2>
+                <div class="setting-item">
+                    <label for="setting-sound">Sound Effects & Synth Music</label>
+                    <input type="checkbox" id="setting-sound" checked>
+                </div>
+                <div class="setting-item">
+                    <label for="setting-weather">Dynamic Weather</label>
+                    <input type="checkbox" id="setting-weather" checked>
+                </div>
+                <div class="setting-item">
+                    <label for="setting-shadows">High Graphics (Shadows)</label>
+                    <input type="checkbox" id="setting-shadows" checked>
+                </div>
+                <button id="btn-settings-close" class="modal-close-btn">Apply & Close</button>
+            </div>
+        </div>
+
+        <!-- Credits Modal -->
+        <div id="credits-modal" class="modal-overlay hidden">
+            <div class="modal-content text-left">
+                <h2>Credits</h2>
+                <p><strong>GWSM: Game Wasan Simulator</strong></p>
+                <p>A wholesome 3D family life simulator built as a completely open-source project.</p>
+                <p><strong>Lead Developer & Artist:</strong> Google AI Studio Agent</p>
+                <p><strong>Technologies:</strong> Three.js, Web Audio API, Jetpack Compose, HTML5, CSS3, ES6 JavaScript</p>
+                <p><strong>Story & Characters:</strong> Wasan (Father), Jijah (Mother), Azka (Older Son), Zaki (Younger Son)</p>
+                <p>License: MIT Open Source License. No proprietary assets were used.</p>
+                <button id="btn-credits-close" class="modal-close-btn">Close</button>
+            </div>
+        </div>
+
+        <!-- HUD (Heads-Up Display) - Visible during gameplay -->
+        <div id="game-hud" class="hidden">
+            <!-- Top Left: Character Portrait & Stats -->
+            <div class="hud-top-left">
+                <div class="char-panel">
+                    <div class="char-portrait-container">
+                        <div id="char-portrait" class="azka-portrait"></div>
+                    </div>
+                    <div class="char-details">
+                        <div id="char-name">Azka</div>
+                        <div class="progress-bar-container xp-container">
+                            <span class="bar-label">XP: <span id="hud-xp">0</span></span>
+                            <div id="xp-bar-fill" class="bar-fill" style="width: 0%;"></div>
+                        </div>
+                        <div class="coin-display">
+                            <span class="icon-coin">🪙</span> <span id="hud-coins">10</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Right: Time, Weather, Day -->
+            <div class="hud-top-right">
+                <div class="world-status">
+                    <div class="status-row">
+                        <span id="world-day">Day 1</span>
+                        <span id="world-time">06:00</span>
+                    </div>
+                    <div class="status-row">
+                        <span id="world-weather">☀️ Sunny</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Left: Relationship Levels & Instructions -->
+            <div class="hud-bottom-left">
+                <div class="relationship-panel">
+                    <h3>Family Relations</h3>
+                    <div class="rel-row">
+                        <span>Wasan:</span>
+                        <div class="rel-heart-container">
+                            <div id="rel-wasan-fill" class="rel-fill" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                    <div class="rel-row">
+                        <span>Jijah:</span>
+                        <div class="rel-heart-container">
+                            <div id="rel-jijah-fill" class="rel-fill" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                    <div class="rel-row">
+                        <span>Brother:</span>
+                        <div class="rel-heart-container">
+                            <div id="rel-sibling-fill" class="rel-fill" style="width: 60%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Center: Current Mission Goal -->
+            <div id="mission-toast" class="mission-toast">
+                <div class="mission-title">Active Daily Mission</div>
+                <div id="mission-desc">Help Jijah water the garden plants!</div>
+            </div>
+
+            <!-- Bottom Center: Dialogue Box & Interactions -->
+            <div id="interaction-prompt" class="interaction-prompt hidden">
+                Press <span class="key-cap">E</span> or <span class="btn-cap">Action</span> to <span id="prompt-action">Interact</span>
+            </div>
+
+            <div id="dialogue-box" class="dialogue-box hidden">
+                <div id="dialogue-name">Wasan</div>
+                <div id="dialogue-text">Hello son! Have a wonderful day in our beautiful village.</div>
+                <div class="dialogue-footer">Click anywhere or tap Action to continue...</div>
+            </div>
+
+            <!-- Minimap Container -->
+            <div class="minimap-container">
+                <div id="minimap-heading">Map</div>
+                <canvas id="minimap-canvas" width="100" height="100"></canvas>
+            </div>
+
+            <!-- Screen Effects (Rain overlay, fog overlay, nighttime overlay) -->
+            <div id="weather-effect-overlay"></div>
+            
+            <!-- Character Switch Prompt -->
+            <div id="switch-prompt">Double Tap / Double Click a sibling to switch player!</div>
+
+            <!-- Touch Controls (Analog Joystick & Action buttons for mobile) -->
+            <div id="mobile-controls">
+                <div class="joystick-zone">
+                    <div id="joystick-container">
+                        <div id="joystick-knob"></div>
+                    </div>
+                </div>
+                <div class="action-zone">
+                    <button id="btn-action" class="control-btn action-btn">ACTION</button>
+                    <div class="sub-actions">
+                        <button id="btn-sprint" class="control-btn sprint-btn">RUN</button>
+                        <button id="btn-jump" class="control-btn jump-btn">JUMP</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen Fade transition -->
+        <div id="screen-fade"></div>
+    </div>
+</body>
+</html>
